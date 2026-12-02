@@ -14,7 +14,7 @@ export const SITE = {
     board: "0x8A1be3D82e7FE7E167C50e6723940d05b3dDAF21" as `0x${string}` | "",
     feeVault: "0xf9755117AF0588bB17ebB8f7568E485e0D608FaE" as `0x${string}` | "",
     /** The $BNTY token, once launched on Montra. */
-    token: "" as `0x${string}` | "",
+    token: "0xddec7cce6a52e85faa4d15c818716bdd719d4923" as `0x${string}` | "",
   },
 
   /** How many of the latest bounties the board reads. */
