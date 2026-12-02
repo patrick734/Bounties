@@ -9,7 +9,7 @@ import { erc20Abi } from "@/lib/abis";
 import { board, DAY, dateOf, safeHref, span, status, STATUS_LABEL, useBounties, useMeta, usePosterStats, useSubmissions, ZERO, type Submission } from "@/lib/bounties";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { amount as fmt, short } from "@/lib/format";
-import { explain, useNow, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useNow, useReadyWallet } from "@/lib/hooks";
 import { Stat } from "./ui";
 
 const input = "num h-10 min-w-0 flex-1 border border-line bg-panel-2 px-3 text-[13px] outline-none focus:border-gold/60";
@@ -66,7 +66,7 @@ export function BountyView({ id }: { id: bigint }) {
       setBusy("Confirm in your wallet…");
       const hash = await write();
       setBusy(`${label}…`);
-      await pc!.waitForTransactionReceipt({ hash });
+      await confirmed(pc!, hash);
       setMsg({ text: done, tx: hash });
       await Promise.all([refetch(), refetchSubs(), qc.invalidateQueries()]);
     } catch (e) {
@@ -92,7 +92,7 @@ export function BountyView({ id }: { id: bigint }) {
           if (allowed < a) {
             setBusy(`Approve ${sym} in your wallet…`);
             const h = await writeContractAsync({ address: b.token, abi: erc20Abi, functionName: "approve", args: [board.address, a], chainId: ELYSIUM.id });
-            await pc!.waitForTransactionReceipt({ hash: h });
+            await confirmed(pc!, h);
             setBusy("Confirm in your wallet…");
           }
         }

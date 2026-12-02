@@ -11,7 +11,7 @@ import { useAsset } from "@/lib/asset";
 import { board, DAY, dateOf, ZERO } from "@/lib/bounties";
 import { explorerTx } from "@/lib/chain";
 import { amount as fmt } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { AssetField } from "./asset-field";
 import { Section } from "./ui";
 
@@ -64,7 +64,7 @@ export function PostBounty() {
           setBusy(`Approve ${asset.symbol} in your wallet…`);
           const h = await writeContractAsync({ address: asset.token, abi: erc20Abi, functionName: "approve", args: [board.address, reward], chainId: ELYSIUM.id });
           setBusy("Approving…");
-          await pc!.waitForTransactionReceipt({ hash: h });
+          await confirmed(pc!, h);
         }
       }
       setBusy("Post the bounty: confirm in wallet…");
@@ -76,7 +76,7 @@ export function PostBounty() {
         value: asset.isHype ? reward + fee : fee,
       });
       setBusy("Posting…");
-      const r = await pc!.waitForTransactionReceipt({ hash });
+      const r = await confirmed(pc!, hash);
       const id = parseEventLogs({ abi: bountyBoardAbi, logs: r.logs, eventName: "BountyPosted" })[0]?.args.id;
       setMsg({ text: `Bounty #${id ?? "?"} is up with ${amt} ${asset.symbol} in escrow.`, tx: hash, id });
       setTitle("");
